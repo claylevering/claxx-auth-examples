@@ -49,4 +49,8 @@ jobs:
                   if [[ "$OPERATION" == remove ]]; then
                     args+=(--confirm "$PR_NUMBER")
                   fi
-                  npx --yes --ignore-scripts --package=@claylevering/claxx-auth-cli@0.2.0 claxxauth "${args[@]}"
+                  cli="$RUNNER_TEMP/claxxauth.mjs"
+                  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 45 \
+                    'https://github.com/claylevering/claxx-auth-examples/releases/download/cli-v0.2.0/claxxauth.mjs' -o "$cli"
+                  printf '%s  %s\n' '6b1d5d87f4fb9e9c13eb4b12f5a7189c42d3d6c409ed4d7d8890f60569056076' "$cli" | sha256sum --check -
+                  node "$cli" "${args[@]}"

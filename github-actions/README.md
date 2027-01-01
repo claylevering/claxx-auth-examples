@@ -7,6 +7,8 @@ Copy [claxx-previews.yml](./claxx-previews.yml) into `.github/workflows/claxx-pr
 3. Deploy trusted previews at `https://pr-N.preview.example.com` with the application key on the preview server only. The workflow manages redirects. Your deploy system provides DNS, TLS and the app.
 4. Open a same-repository PR to `main`. Check for its two addresses in the client settings. Close the PR and check that they are gone. For a long review, run the workflow manually on `main` with `add` before seven days elapse.
 
+The job checks the published CLI against a pinned SHA-256 digest before it runs. Review the version and digest together when upgrading.
+
 Only allow trusted collaborators to change this workflow, its configuration and the code deployed with preview credentials. Never add a checkout of pull request code, PR scripts or build artifacts to this job. Keep the preview domain under your control through removal or expiry.
 
-[Full setup and troubleshooting](https://auth.claxx.gg/docs/integrations/github-actions) · [Published CLI and MCP server](https://www.npmjs.com/package/@claylevering/claxx-auth-cli)
+[Full setup and troubleshooting](https://auth.claxx.gg/docs/integrations/github-actions) · [Published CLI and MCP server](https://github.com/claylevering/claxx-auth-examples/releases/tag/cli-v0.2.0)
