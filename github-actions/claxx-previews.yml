@@ -1,0 +1,52 @@
+name: Preview redirects
+
+on:
+    pull_request_target:
+        types: [opened, reopened, synchronize, closed]
+        branches: [main]
+    workflow_dispatch:
+        inputs:
+            number:
+                description: Pull request number
+                type: string
+                required: true
+            operation:
+                description: Register or retire the preview
+                type: choice
+                options: [add, remove]
+                required: true
+
+permissions: {}
+
+concurrency:
+    group: claxx-preview-${{ github.event.pull_request.number || inputs.number }}
+    cancel-in-progress: false
+
+jobs:
+    redirects:
+        # Only trusted branches in this repository. Never check out PR code or run PR artifacts in this job.
+        if: >-
+            github.ref == 'refs/heads/main' &&
+            (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.id == github.event.repository.id)
+        runs-on: ubuntu-latest
+        timeout-minutes: 3
+        permissions:
+            id-token: write
+        env:
+            CLAXXAUTH_ISSUER: ${{ vars.CLAXXAUTH_ISSUER }}
+            CLIENT_ID: ${{ vars.CLAXXAUTH_PREVIEW_CLIENT_ID }}
+            PR_NUMBER: ${{ github.event.pull_request.number || inputs.number }}
+            OPERATION: ${{ inputs.operation || (github.event.action == 'closed' && 'remove' || 'add') }}
+        steps:
+            - name: Update this preview's callbacks
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  : "${CLAXXAUTH_ISSUER:?Set the CLAXXAUTH_ISSUER repository variable}"
+                  : "${CLIENT_ID:?Set the CLAXXAUTH_PREVIEW_CLIENT_ID repository variable}"
+                  [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]]
+                  args=(previews "$OPERATION" "$CLIENT_ID" "$PR_NUMBER")
+                  if [[ "$OPERATION" == remove ]]; then
+                    args+=(--confirm "$PR_NUMBER")
+                  fi
+                  npx --yes --ignore-scripts --package=@claylevering/claxx-auth-cli@0.2.0 claxxauth "${args[@]}"
