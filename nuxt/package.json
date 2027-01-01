@@ -1,0 +1,24 @@
+{
+  "name": "claxx-auth-nuxt-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "nuxt dev --host localhost --port 3000",
+    "typecheck": "nuxt typecheck",
+    "build": "nuxt build",
+    "start": "node --env-file=.env .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@claylevering/auth-nuxt": "0.8.0",
+    "@nuxt/ui": "4.13.2",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "1.2.165",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.4.1"
+  }
+}
